@@ -1,23 +1,25 @@
-# Ellenőrzési jegyzőkönyv · v0.1.0
+# Test Report · v0.1.0
 
-## Mit próbált ki a rendszer gazdája?
+## What the operator tested on the original system
 
-A korábbi, két fizikai Proxmox-gépen üzemelő saját megoldásban az elsődleges szolgáltatás leállítása után a tartalék megkapta a virtuális címet, elindította a VPN-t és a DNS-frissítőt. A naplóban a WireGuard-hibát követő 300 másodperces zárolás után visszaváltás látszott. A felhasználó kábelbontáskor is elérte a belső routert. Először az elszigetelt gép késve is küldött egy plusz levélpárt. A módosítást követő újabb próbán a felhasználó szerint ez megszűnt.
+The original deployment ran on two physical Proxmox hosts. When the operator stopped the primary service, the backup took over the virtual IP address and started WireGuard and the DNS updater. After a WireGuard failure, the logs showed that the primary resumed its role once the 300-second cooldown had expired.
 
-A beszélgetésben egyes forrásfájlok csak részletekben szerepeltek. A kiadás saját implementációt tartalmaz. A korábbi mérésekből erre a verzióra nem következik kiesési idő vagy kézbesítési garancia.
+The operator could still reach the LAN router through the VPN after disconnecting the primary host’s network cable. During the first test, the isolated host sent an extra alert and recovery email after reconnecting. The operator reported that the duplicate messages stopped after a change to the notification logic and a repeat of the cable test.
 
-## Mit ellenőriztünk a kiadás készítésekor?
+Only excerpts of some original source files were available when this release was developed. Version 0.1.0 uses a separate implementation. The earlier results do not establish how long a service interruption will last or guarantee notification delivery in this release.
 
-Python 3.12 alatt 13 automatikus teszt sikeresen lefutott. A tesztkészlet az alábbi területeket vizsgálja.
+## What we verified for this release
 
-| Terület | Ellenőrzés |
+**All 13 automated tests passed on Python 3.12.**
+
+| Area | Test coverage |
 |---|---|
-| Generálás | Két szerepkör előállítása és hibás bemenetek elutasítása |
-| Monitor | Eseménybesorolás, értesítő gép, helyreállás, izoláció és állapotfájl |
-| Szinkron | Hiba és helyreállás, azonos fájlok, hibás irány, engedélyezett peer-módosítás |
-| Kiegészítők | Levél összeállítása, várakozási idő és DNS-próba szimulált adatokkal |
+| Configuration generation | Generating configurations for both roles and rejecting invalid input |
+| Monitoring | Classifying events, selecting which host sends alerts, handling recovery and isolation, and saving state |
+| Synchronization | Handling failures and recovery, skipping identical files, rejecting the wrong sync direction and allowing valid peer changes |
+| Supporting features | Composing email, checking the cooldown and testing DNS lookups with simulated data |
 
-Az ellenőrzéshez a kicsomagolt projekt gyökerében futtasd a következőket. A kimeneti könyvtárnak újnak kell lennie.
+To repeat the checks, run the following commands from the root of the extracted project. The output directory `out-test` must not already exist.
 
 ```bash
 sha256sum -c SHA256SUMS
@@ -28,8 +30,16 @@ bash -n tools/private-backup.sh
 systemd-analyze verify src/twin-*
 ```
 
-A tesztek után az OK sor a döntő. Az ISOLATED és EVENT sorok szimulált állapotokat jelölnek. A systemd-ellenőrzés az egységek statikus vizsgálata. A tesztek nem telepítenek Proxmoxot, nem módosítanak DNS-rekordot és nem küldenek valódi levelet.
+Look for `OK` in the Python test summary. Lines beginning with `ISOLATED` or `EVENT` describe simulated conditions. The `systemd-analyze verify` command performs a static check of the unit files. These checks do not install Proxmox, modify DNS records or send real email.
 
-## Az új kiadás élesítésének feltételei
+## Checks required before production deployment
 
-Külön laborban ellenőrizd a jogosultságokat, az SSH-t, a Keepalived saját konfigurációtesztjét, a tűzfalat és a kétirányú VRRP-forgalmat. Teszteld a mobilnetes elérést, a tényleges SMTP-kézbesítést, a DNS-változást, a szinkron hibáját és helyreállását. Külön próba a két host újraindítása és a visszaállítás másik hardveren. A [munkalap](WORKSHEET.md) tartalmazza a mérési mezőket. Ezek az éles próbák a csomag készítésekor nem futottak le.
+**The following live tests were still outstanding when this release was prepared.** Run them in an isolated lab and record your results in the [test worksheet](WORKSHEET.md).
+
+- Verify permissions and SSH access on both hosts.
+- Run Keepalived’s built-in configuration check, review the firewall rules and confirm that VRRP advertisements can travel in both directions.
+- Connect over cellular data and verify access to a service on the LAN.
+- Confirm that test messages arrive via SMTP and that the DNS record updates when the public IP address changes.
+- Simulate a synchronization failure and verify that synchronization resumes after recovery.
+- Reboot each host separately and verify that the expected roles return.
+- Restore the system on different hardware and verify that it works independently of the original hosts.
