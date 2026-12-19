@@ -1,0 +1,11 @@
+[Unit]
+Description=WireGuard Twin monitor
+After=pve-cluster.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+Nice=10
+TimeoutStartSec=240
+ExecStart=/usr/bin/python3 /opt/twin/monitor.py --live

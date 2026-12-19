@@ -1,0 +1,10 @@
+[Interface]
+Address = 10.77.9.2/32
+PrivateKey = CLIENT_PRIVATE_KEY_STAYS_ON_DEVICE
+
+[Peer]
+PublicKey = SERVER_PUBLIC_KEY
+PresharedKey = REPLACE_WITH_SHARED_SECRET
+Endpoint = vpn.example.org:51820
+AllowedIPs = 10.77.9.0/24, 10.44.8.0/24
+PersistentKeepalive = 25

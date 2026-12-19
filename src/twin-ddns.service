@@ -1,0 +1,12 @@
+[Unit]
+Description=WireGuard Twin Cloudflare A updater
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/sbin/twin-ddns --live
+UMask=0077
+Restart=on-failure
+RestartSec=60
+NoNewPrivileges=yes
+ProtectHome=yes

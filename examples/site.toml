@@ -1,0 +1,32 @@
+# AI által létrehozott minta. A saját példányod helye /root/twin.toml.
+[site]
+network = "10.44.8.0/24"
+vip = "10.44.8.22"
+gateway = "10.44.8.1"
+switch = "10.44.8.2"
+vrid = 51
+interface = "eth0"
+vpn = "10.77.9.1/24"
+port = 51820
+endpoint = "vpn.example.org"
+timezone = "Europe/Budapest"
+# off, external vagy cloudflare
+ddns = "off"
+external_unit = "cloudflare-ddns.service"
+mail = false
+sender = "monitor@example.org"
+recipient = "admin@example.org"
+
+[primary]
+node = "alpha"
+host = "10.44.8.10"
+ct = 201
+ip = "10.44.8.20"
+priority = 150
+
+[backup]
+node = "beta"
+host = "10.44.8.11"
+ct = 203
+ip = "10.44.8.21"
+priority = 100

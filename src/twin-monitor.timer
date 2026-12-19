@@ -1,0 +1,10 @@
+[Unit]
+Description=WireGuard Twin monitor scheduling
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=30s
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

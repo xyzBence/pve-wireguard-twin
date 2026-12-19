@@ -1,0 +1,10 @@
+# Non-functional illustration. Never put real keys in Git.
+[Interface]
+Address = 10.77.9.1/24
+ListenPort = 51820
+PrivateKey = REPLACE_ON_BOTH_CONTAINERS
+
+[Peer]
+PublicKey = REPLACE_WITH_CLIENT_PUBLIC_KEY
+PresharedKey = REPLACE_WITH_SHARED_SECRET
+AllowedIPs = 10.77.9.2/32
